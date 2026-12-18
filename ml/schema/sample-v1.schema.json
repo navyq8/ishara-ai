@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ishara private adult hand-landmark sample v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "sample_id", "signer_id", "label", "consent", "frames"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "sample_id": {"$ref": "#/$defs/uuid4"},
+    "signer_id": {"$ref": "#/$defs/uuid4"},
+    "label": {"enum": ["next", "repeat", "help", "other"]},
+    "consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "adult_confirmed", "research_training", "local_export"],
+      "properties": {
+        "version": {"const": "1"},
+        "adult_confirmed": {"const": true},
+        "research_training": {"const": true},
+        "local_export": {"const": true}
+      }
+    },
+    "frames": {
+      "type": "array", "minItems": 12, "maxItems": 120,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["t_ms", "left", "right"],
+        "properties": {
+          "t_ms": {"type": "integer", "minimum": 0, "maximum": 5000},
+          "left": {"$ref": "#/$defs/hand"},
+          "right": {"$ref": "#/$defs/hand"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "uuid4": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},
+    "hand": {
+      "oneOf": [{"type": "null"}, {
+        "type": "array", "minItems": 21, "maxItems": 21,
+        "items": {
+          "type": "array", "minItems": 3, "maxItems": 3,
+          "items": {"type": "number", "minimum": -4, "maximum": 4}
+        }
+      }]
+    }
+  }
+}
